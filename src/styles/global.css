@@ -160,6 +160,10 @@ body {
   margin-top: 0;
 }
 
+.dark .gallery-subtitle {
+  color: var(--color-text-secondary-dark);
+}
+
 /* ===== Control Bar ===== */
 .control-bar {
   display: flex;
