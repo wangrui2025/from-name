@@ -12,6 +12,7 @@ const generations = Array.from(
   description="Pokemon sprite source comparison gallery"
 >
   <div class="sprites-gallery">
+    <a class="gallery-skip" href="#btn-random">Skip to controls</a>
     <header class="site-header">
       <h1 class="gallery-title">Pokemon Sprites Gallery</h1>
       <div class="header-actions">
@@ -36,7 +37,7 @@ const generations = Array.from(
     </header>
 
     <p class="gallery-subtitle">
-      Random Pokemon from pokesprite Gen 8 sprites
+      Choose a random Pokémon or compare its sprites across sources. Press R to shuffle and Esc to return.
     </p>
 
     <!-- Main Pokemon Display -->
@@ -64,7 +65,7 @@ const generations = Array.from(
         🎲 Random
       </button>
 
-      <button id="btn-compare" disabled class="control-btn compare-btn" title="Compare all sources">
+      <button id="btn-compare" aria-controls="sprite-grid" aria-expanded="false" disabled class="control-btn compare-btn" title="Compare all sources">
         📊 Compare All Sources
       </button>
     </div>
@@ -248,11 +249,15 @@ const generations = Array.from(
       if (!currentPokemonId) return;
       mainDisplay.style.display = 'none';
       spriteGrid.style.display = 'grid';
+      btnCompare.setAttribute('aria-expanded', 'true');
+      btnBack.focus();
     }
 
     function hideGrid() {
       spriteGrid.style.display = 'none';
-      mainDisplay.style.display = 'block';
+      mainDisplay.style.removeProperty('display');
+      btnCompare.setAttribute('aria-expanded', 'false');
+      btnCompare.focus();
     }
 
     async function selectName(name: string) {
@@ -269,6 +274,8 @@ const generations = Array.from(
     }
 
     async function randomize() {
+      if (btnCompare.getAttribute('aria-expanded') === 'true') hideGrid();
+      btnRandom.focus();
       let names = fallbackNames;
       try {
         const res = await fetch('https://api.github.com/repos/msikma/pokesprite/contents/pokemon-gen8/regular', {signal: AbortSignal.timeout(6000)});
@@ -305,6 +312,8 @@ const generations = Array.from(
     document.addEventListener('keydown', (e) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
 
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Escape' && btnCompare.getAttribute('aria-expanded') === 'true') hideGrid();
       if (e.key === 'r' || e.key === 'R') {
         e.preventDefault();
         randomize();

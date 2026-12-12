@@ -558,3 +558,14 @@ body {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+
+.gallery-skip {
+  position: fixed;
+  inset: 1rem auto auto 1rem;
+  z-index: 60;
+  background: Canvas;
+  color: CanvasText;
+  padding: .5em 1em;
+  outline: 2px solid currentColor;
+}
+.gallery-skip:not(:focus) { transform: translateY(-200%); }
