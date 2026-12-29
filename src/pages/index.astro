@@ -1,10 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SPRITE_SOURCES, isValidForSource } from '../data/sprite-sources';
-
-const generations = Array.from(
-  new Set(SPRITE_SOURCES.map((s) => s.generation).filter(Boolean))
-);
+import { SPRITE_SOURCES } from '../data/sprite-sources';
 ---
 
 <BaseLayout
@@ -24,32 +20,59 @@ const generations = Array.from(
           title="View source on GitHub"
           aria-label="GitHub source"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
           </svg>
         </a>
-        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">
-          <span class="icon-sun">☀️</span>
-          <span class="icon-moon">🌙</span>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Dark mode" aria-pressed="false">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/>
+          </svg>
         </button>
       </div>
     </header>
 
     <p class="gallery-subtitle">
-      Random Pokemon from pokesprite Gen 8 sprites
+      Browse Gen 8 sprites from pokesprite and compare artwork across sources.
     </p>
 
-    <!-- Main Pokemon Display -->
+    <div class="control-bar">
+      <form id="pokemon-search" role="search" aria-label="Find a Pokemon">
+        <label for="pokemon-query">Pokemon name</label>
+        <div class="search-row">
+          <input id="pokemon-query" type="search" list="pokemon-names" placeholder="e.g. Pikachu" enterkeyhint="search" autocomplete="off" spellcheck="false" aria-describedby="search-status" required />
+          <datalist id="pokemon-names"></datalist>
+          <button class="control-btn search-btn" type="submit">
+            <svg class="control-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+              <circle cx="8.5" cy="8.5" r="5"/><path d="m12.2 12.2 4 4"/>
+            </svg>
+            Search
+          </button>
+        </div>
+      </form>
+      <div class="view-actions">
+        <button id="btn-random" class="control-btn" type="button" title="Random (R)">
+          <span class="control-icon dice-icon" aria-hidden="true">🎲</span> Random
+        </button>
+        <button id="btn-compare" class="control-btn compare-btn" type="button" aria-expanded="false" aria-controls="sprite-grid" disabled>
+          <svg class="control-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <rect x="3" y="3" width="5" height="5" rx="1"/><rect x="12" y="3" width="5" height="5" rx="1"/>
+            <rect x="3" y="12" width="5" height="5" rx="1"/><rect x="12" y="12" width="5" height="5" rx="1"/>
+          </svg>
+          Compare all sources
+        </button>
+      </div>
+      <p id="search-status" class="search-status" role="status"></p>
+    </div>
+
     <div id="main-display" class="main-display">
       <div class="pokemon-showcase">
-        <img
-          id="pokemon-img"
-          class="pokemon-main-img"
-          src=""
-          alt="Pokemon"
-          width="96"
-          height="96"
-        />
+        <div class="pokemon-stage">
+          <img id="pokemon-img" alt="Pokemon" width="192" height="192" />
+        </div>
         <div class="pokemon-info">
           <span id="poke-id" class="poke-id">#?</span>
           <span id="poke-name" class="poke-name">Loading...</span>
@@ -57,56 +80,44 @@ const generations = Array.from(
       </div>
     </div>
 
-    <!-- Control Bar -->
-    <div class="control-bar">
-      <button id="btn-random" class="control-btn random-btn" title="Random (R)">
-        🎲 Random
-      </button>
-
-      <button id="btn-compare" class="control-btn compare-btn" title="Compare all sources">
-        📊 Compare All Sources
-      </button>
-    </div>
-
-    <!-- All Sources Grid (hidden by default) -->
-    <div id="sprite-grid" class="sprite-grid" style="display: none;">
-      <div class="control-bar grid-controls">
-        <button id="btn-back" class="control-btn back-btn" title="Back to single view">
-          ← Back
+    <section id="sprite-grid" class="sprite-grid" aria-labelledby="grid-title" hidden>
+      <span id="sprite-link-hint" class="sr-only">Opens in a new tab</span>
+      <div class="grid-controls">
+        <h2 id="grid-title" class="grid-title"><span id="grid-pokemon-name"></span> sprites</h2>
+        <button id="btn-back" class="control-btn" type="button">
+          <span class="control-icon" aria-hidden="true">←</span> Single view
         </button>
-        <span id="grid-pokemon-name" class="grid-title"></span>
       </div>
 
       {
         SPRITE_SOURCES.map((source) => (
-          <div
-            class="sprite-card"
-            data-generation={source.generation || ''}
-            data-source-id={source.id}
-          >
+          <article class="sprite-card" data-source-id={source.id}>
             <div class="sprite-image-wrap">
               <img
-                class={`sprite-img ${source.size === '56×56' ? 'retro' : ''}`}
-                data-source={source.id}
-                src={source.url(1)}
+                class="sprite-img"
                 alt={source.name}
-                width={source.size === '56×56' ? 56 : 96}
-                height={source.size === '56×56' ? 56 : 96}
+                width="128"
+                height="128"
                 loading="lazy"
+                hidden
               />
             </div>
             <div class="sprite-meta">
-              <h3 class="sprite-name">{source.name}</h3>
+              <h3 id={`source-${source.id}`} class="sprite-name">{source.name}</h3>
               <div class="sprite-tags">
                 <span class="tag tag-format">{source.format}</span>
                 <span class="tag tag-size">{source.size}</span>
                 <span class="tag tag-style">{source.style}</span>
               </div>
             </div>
-          </div>
+            <a class="sprite-link" role="link" aria-disabled="true" aria-labelledby={`action-${source.id} source-${source.id}`} target="_blank" rel="noopener noreferrer">
+              <span id={`action-${source.id}`} class="sprite-link-label">Unavailable</span>
+              <span class="control-icon" aria-hidden="true">↗</span>
+            </a>
+          </article>
         ))
       }
-    </div>
+    </section>
 
     <footer class="site-footer">
       <a href="https://wangrui2025.github.io/" class="back-link">← Back to Homepage</a>
@@ -120,6 +131,7 @@ const generations = Array.from(
     declare global {
       interface Window {
         __INITIAL_POKEMON_NAME__?: string;
+        __POKESPRITE_NAMES__?: string[];
       }
     }
 
@@ -134,13 +146,52 @@ const generations = Array.from(
     const btnRandom = document.getElementById('btn-random') as HTMLButtonElement;
     const btnCompare = document.getElementById('btn-compare') as HTMLButtonElement;
     const btnBack = document.getElementById('btn-back') as HTMLButtonElement;
-    const spriteGrid = document.getElementById('sprite-grid') as HTMLDivElement;
+    const spriteGrid = document.getElementById('sprite-grid') as HTMLElement;
     const gridPokemonName = document.getElementById('grid-pokemon-name') as HTMLElement;
     const toast = document.getElementById('toast') as HTMLDivElement;
     const themeToggle = document.getElementById('theme-toggle') as HTMLButtonElement;
+    const searchForm = document.getElementById('pokemon-search') as HTMLFormElement;
+    const nameInput = document.getElementById('pokemon-query') as HTMLInputElement;
+    const nameOptions = document.getElementById('pokemon-names') as HTMLDataListElement;
+    const searchStatus = document.getElementById('search-status') as HTMLElement;
 
-    let currentPokemonName: string = '';
-    let currentPokemonId: number = 0;
+    const cards = SPRITE_SOURCES.map((source) => {
+      const card = spriteGrid.querySelector(`[data-source-id="${source.id}"]`)!;
+      const image = card.querySelector('img')!;
+      const link = card.querySelector('a')!;
+      const label = link.querySelector('.sprite-link-label')!;
+
+      function setAvailable(url?: string) {
+        image.hidden = !url;
+        label.textContent = url ? 'Open sprite' : 'Unavailable';
+        if (url) {
+          link.href = url;
+          link.removeAttribute('aria-disabled');
+          link.setAttribute('aria-describedby', 'sprite-link-hint');
+        } else {
+          link.removeAttribute('href');
+          link.removeAttribute('aria-describedby');
+          link.setAttribute('aria-disabled', 'true');
+        }
+      }
+
+      image.addEventListener('error', () => {
+        if (image.hasAttribute('src') && image.complete && image.naturalWidth === 0) {
+          setAvailable();
+        }
+      });
+
+      return { source, image, setAvailable };
+    });
+
+    let spriteNames = window.__POKESPRITE_NAMES__ ?? [];
+    let selectionRequest = 0;
+    let searchRequest = 0;
+
+    function populateNameOptions(names: string[]) {
+      nameOptions.replaceChildren(...names.map((name) => new Option(name, name)));
+    }
+    populateNameOptions(spriteNames);
 
     function showToast(message: string) {
       if (!toast) return;
@@ -149,136 +200,153 @@ const generations = Array.from(
       setTimeout(() => toast.classList.remove('show'), 2000);
     }
 
-    async function fetchPokemonByName(name: string) {
+    async function fetchPokemonId(name: string): Promise<number | undefined> {
       try {
         const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${name.toLowerCase()}`);
         if (res.ok) {
           const data = await res.json();
-          return {
-            id: data.id,
-            name: name,
-            names: {
-              en: data.name.charAt(0).toUpperCase() + data.name.slice(1),
-              ja: '',
-              zh: '',
-            },
-          };
+          return data.id;
         }
       } catch {}
-      return null;
     }
 
     function setMainDisplay(name: string, id?: number) {
-      currentPokemonName = name;
-
-      // Set the main image to pokesprite
       pokemonImg.src = `${POKESPRITE_BASE}/regular/${name}.png`;
       pokemonImg.alt = name;
-
-      // Set name
       pokeName.textContent = name.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      pokeId.textContent = id ? `#${id}` : '#?';
+      gridPokemonName.textContent = pokeName.textContent;
 
-      // Set ID if available
-      if (id) {
-        currentPokemonId = id;
-        pokeId.textContent = `#${id}`;
-      } else {
-        pokeId.textContent = '#?';
+      let canCompare = false;
+      for (const { source, image, setAvailable } of cards) {
+        const url = id && isValidForSource(id, source) ? source.url(id) : undefined;
+        canCompare ||= Boolean(url);
+        if (image.getAttribute('src') === (url ?? null)) continue;
+        setAvailable(url);
+        if (url) image.src = url;
+        else image.removeAttribute('src');
       }
-
-      // Update grid images if visible
-      if (id && id > 0) {
-        updateGridImages(id);
-        gridPokemonName.textContent = pokeName.textContent;
+      btnCompare.disabled = !canCompare;
+      if (!canCompare && !spriteGrid.hidden) {
+        const focusWasInGrid = spriteGrid.contains(document.activeElement);
+        setGridView(false);
+        if (focusWasInGrid) btnRandom.focus();
       }
     }
 
-    function updateGridImages(id: number) {
-      const images = spriteGrid.querySelectorAll('.sprite-img');
-      images.forEach((img) => {
-        const el = img as HTMLImageElement;
-        const sourceId = el.dataset.source;
-        if (!sourceId) return;
-        const source = SPRITE_SOURCES.find((s) => s.id === sourceId);
-        if (!source) return;
-
-        if (!isValidForSource(id, source)) {
-          el.src = '';
-          el.classList.add('error');
-          el.parentElement?.classList.add('show-placeholder');
-        } else {
-          el.classList.remove('error');
-          el.parentElement?.classList.remove('show-placeholder');
-          const newUrl = source.url(id);
-          if (el.src !== newUrl) {
-            el.src = newUrl;
-          }
-        }
-      });
+    function setGridView(show: boolean) {
+      mainDisplay.hidden = show;
+      spriteGrid.hidden = !show;
+      btnCompare.setAttribute('aria-expanded', String(show));
     }
 
-    function showGrid() {
-      mainDisplay.style.display = 'none';
-      spriteGrid.style.display = 'grid';
+    async function selectPokemon(name: string, request: number, remember = false) {
+      const id = await fetchPokemonId(name);
+      if (request !== selectionRequest) return false;
+      setMainDisplay(name, id);
+
+      if (remember) {
+        const faviconLink = document.getElementById('pokemon-favicon') as HTMLLinkElement | null;
+        if (faviconLink) faviconLink.href = pokemonImg.src;
+        localStorage.setItem('preferred-pokemon-name', name);
+        if (id) localStorage.setItem('preferred-pokemon-id', String(id));
+        else localStorage.removeItem('preferred-pokemon-id');
+      }
+      return true;
     }
 
-    function hideGrid() {
-      spriteGrid.style.display = 'none';
-      mainDisplay.style.display = 'block';
+    async function fetchSpriteNames() {
+      const res = await fetch('https://api.github.com/repos/msikma/pokesprite/contents/pokemon-gen8/regular');
+      if (!res.ok) throw new Error('Pokemon list unavailable');
+      const files: { name: string }[] = await res.json();
+      const names = files.filter((file) => file.name.endsWith('.png')).map((file) => file.name.slice(0, -4));
+      if (!spriteNames.length && names.length) {
+        spriteNames = names;
+        populateNameOptions(names);
+      }
+      return names;
     }
 
     async function randomize() {
-      // Fetch the list of available Pokemon names
+      const request = ++selectionRequest;
+      searchRequest++;
+      setSearchStatus();
       try {
-        const res = await fetch('https://api.github.com/repos/msikma/pokesprite/contents/pokemon-gen8/regular');
-        if (res.ok) {
-          const files = await res.json();
-          const names = files
-            .filter((f: any) => f.name.endsWith('.png'))
-            .map((f: any) => f.name.replace('.png', ''));
-
-          const randomName = names[Math.floor(Math.random() * names.length)];
-          if (randomName) {
-            // Try to get the ID from PokeAPI
-            const info = await fetchPokemonByName(randomName);
-            setMainDisplay(randomName, info?.id);
-
-            // Update favicon
-            const faviconLink = document.getElementById('pokemon-favicon') as HTMLLinkElement | null;
-            if (faviconLink) {
-              faviconLink.href = `${POKESPRITE_BASE}/regular/${randomName}.png`;
-            }
-
-            // Save to localStorage
-            localStorage.setItem('preferred-pokemon-name', randomName);
-            if (info?.id) {
-              localStorage.setItem('preferred-pokemon-id', String(info.id));
-            }
-
-            showToast(`Random: ${randomName}`);
-            return;
-          }
+        const names = await fetchSpriteNames();
+        if (request !== selectionRequest) return;
+        const randomName = names[Math.floor(Math.random() * names.length)];
+        if (randomName && await selectPokemon(randomName, request, true)) {
+          showToast(`Random: ${randomName}`);
         }
-      } catch (e) {
-        console.error('Failed to randomize:', e);
-        showToast('Failed to load Pokemon list');
+      } catch {
+        if (request === selectionRequest) showToast('Failed to load Pokemon list');
       }
     }
 
-    // Event listeners
-    btnRandom.addEventListener('click', randomize);
-    btnCompare.addEventListener('click', showGrid);
-    btnBack.addEventListener('click', hideGrid);
+    function setSearchStatus(message = '', invalid = false) {
+      searchStatus.textContent = message;
+      nameInput.setAttribute('aria-invalid', String(invalid));
+    }
 
-    // Theme toggle
-    themeToggle?.addEventListener('click', () => {
+    async function hasSprite(name: string) {
+      if (spriteNames.includes(name)) return true;
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) return false;
+
+      // The GitHub directory listing can be truncated. Check the exact sprite for other names.
+      const sprite = new Image();
+      sprite.src = `${POKESPRITE_BASE}/regular/${name}.png`;
+      try {
+        await sprite.decode();
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    searchForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const request = ++searchRequest;
+      const name = nameInput.value.trim().toLowerCase().normalize('NFD')
+        .replace(/[\p{Diacritic}.:'’]/gu, '').replace(/♀$/, '-f').replace(/♂$/, '-m').replace(/[-\s]+/g, '-');
+      toast.classList.remove('show');
+      setSearchStatus('Searching…');
+
+      try {
+        const exists = await hasSprite(name);
+        if (request !== searchRequest) return;
+        if (!exists) {
+          setSearchStatus('No matching name in this gallery. Try Pikachu or another Pokemon.', true);
+          return;
+        }
+        if (await selectPokemon(name, ++selectionRequest, true) && request === searchRequest) {
+          const extra = btnCompare.disabled ? ' Comparison is unavailable for this name.' : '';
+          setSearchStatus(`Showing ${pokeName.textContent}.${extra}`);
+        }
+      } catch {
+        if (request === searchRequest) setSearchStatus('Could not show that Pokemon. Try again.');
+      }
+    });
+    nameInput.addEventListener('input', () => setSearchStatus());
+    btnRandom.addEventListener('click', randomize);
+    btnCompare.addEventListener('click', () => {
+      setGridView(spriteGrid.hidden);
+      if (!spriteGrid.hidden) btnBack.focus();
+    });
+    btnBack.addEventListener('click', () => {
+      setGridView(false);
+      btnCompare.focus();
+    });
+
+    themeToggle.setAttribute('aria-pressed', String(document.documentElement.classList.contains('dark')));
+    themeToggle.addEventListener('click', () => {
       const isDark = document.documentElement.classList.toggle('dark');
+      themeToggle.setAttribute('aria-pressed', String(isDark));
       localStorage.setItem('theme', isDark ? 'dark' : 'light');
     });
 
     // Keyboard shortcuts
     document.addEventListener('keydown', (e) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey || searchForm.contains(e.target as Node)) return;
 
       if (e.key === 'r' || e.key === 'R') {
         e.preventDefault();
@@ -286,199 +354,8 @@ const generations = Array.from(
       }
     });
 
-    // Initial load
-    async function init() {
-      const initialName = window.__INITIAL_POKEMON_NAME__;
-      if (initialName) {
-        const info = await fetchPokemonByName(initialName);
-        setMainDisplay(initialName, info?.id);
-      } else {
-        // No initial name, randomize
-        await randomize();
-      }
-    }
-    init();
+    const initialName = window.__INITIAL_POKEMON_NAME__;
+    if (initialName) void selectPokemon(initialName, selectionRequest);
+    else void randomize();
   </script>
-
-  <style>
-    .main-display {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 2rem;
-    }
-
-    .pokemon-showcase {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1rem;
-    }
-
-    .pokemon-main-img {
-      width: 192px;
-      height: 192px;
-      image-rendering: pixelated;
-      background: rgba(0, 0, 0, 0.1);
-      border-radius: 8px;
-    }
-
-    .pokemon-info {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.25rem;
-    }
-
-    .poke-id {
-      font-size: 1rem;
-      color: #666;
-      font-family: monospace;
-    }
-
-    .poke-name {
-      font-size: 1.5rem;
-      font-weight: bold;
-      text-transform: capitalize;
-    }
-
-    .control-bar {
-      display: flex;
-      justify-content: center;
-      gap: 1rem;
-      padding: 1rem;
-    }
-
-    .control-btn {
-      padding: 0.75rem 1.5rem;
-      font-size: 1rem;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      background: var(--btn-bg, #eee);
-      color: var(--btn-color, #333);
-      transition: all 0.2s;
-    }
-
-    .control-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
-
-    .random-btn {
-      background: #ff6b6b;
-      color: white;
-    }
-
-    .compare-btn {
-      background: #4ecdc4;
-      color: white;
-    }
-
-    .grid-controls {
-      grid-column: 1 / -1;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .grid-title {
-      font-size: 1.25rem;
-      font-weight: bold;
-      text-transform: capitalize;
-    }
-
-    .back-btn {
-      background: #666;
-      color: white;
-    }
-
-    .sprite-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 1.5rem;
-      padding: 1.5rem;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
-    .sprite-card {
-      background: var(--card-bg, white);
-      border-radius: 12px;
-      padding: 1rem;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-      transition: transform 0.2s;
-    }
-
-    .sprite-card:hover {
-      transform: translateY(-4px);
-    }
-
-    .sprite-image-wrap {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 96px;
-      margin-bottom: 0.75rem;
-    }
-
-    .sprite-img {
-      image-rendering: pixelated;
-    }
-
-    .sprite-img.retro {
-      image-rendering: pixelated;
-    }
-
-    .sprite-meta {
-      text-align: center;
-    }
-
-    .sprite-name {
-      font-size: 0.9rem;
-      margin: 0 0 0.5rem 0;
-      font-weight: 600;
-    }
-
-    .sprite-tags {
-      display: flex;
-      justify-content: center;
-      gap: 0.25rem;
-      flex-wrap: wrap;
-    }
-
-    .tag {
-      font-size: 0.7rem;
-      padding: 0.15rem 0.4rem;
-      border-radius: 4px;
-      background: var(--tag-bg, #eee);
-      color: var(--tag-color, #666);
-    }
-
-    /* Dark mode */
-    :global(.dark) .sprite-card {
-      background: #2a2a2a;
-    }
-
-    :global(.dark) .tag {
-      background: #3a3a3a;
-      color: #aaa;
-    }
-
-    :global(.dark) .control-btn {
-      background: #3a3a3a;
-      color: #eee;
-    }
-
-    :global(.dark) .random-btn {
-      background: #ff5252;
-    }
-
-    :global(.dark) .compare-btn {
-      background: #26a69a;
-    }
-
-    :global(.dark) .back-btn {
-      background: #555;
-    }
-  </style>
 </BaseLayout>
